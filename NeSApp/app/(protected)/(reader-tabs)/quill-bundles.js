@@ -6,9 +6,13 @@ import { sendToVite } from '../../../utils/authHandoff';
 import useAuthStore from '../../../store/authStore';
 import { colors } from '../../../constants/colors';
 import { fonts } from '../../../constants/fonts';
+import VerificationBanner from '../../../components/VerificationBanner';
 
 export default function QuillBundles() {
   const accessToken = useAuthStore((state) => state.accessToken);
+  // Buying Quills needs a verified email (server checks too); don't send
+  // unverified users to the website just to be told no.
+  const isVerified = useAuthStore((state) => Boolean(state.user?.is_verified));
 
   const [bundles, setBundles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -72,9 +76,16 @@ export default function QuillBundles() {
         ))}
       </View>
 
-      <TouchableOpacity style={styles.purchaseButton} onPress={handlePurchase}>
-        <Text style={styles.purchaseButtonText}>Purchase on Website</Text>
-      </TouchableOpacity>
+      {isVerified ? (
+        <TouchableOpacity style={styles.purchaseButton} onPress={handlePurchase}>
+          <Text style={styles.purchaseButtonText}>Purchase on Website</Text>
+        </TouchableOpacity>
+      ) : (
+        <View style={styles.verifyNotice}>
+          <Text style={styles.errorText}>Please verify your email to buy Quills.</Text>
+          <VerificationBanner />
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -172,5 +183,9 @@ const styles = StyleSheet.create({
     color: colors.background,
     fontFamily: fonts.meriendaBold,
     fontSize: 15,
+  },
+  verifyNotice: {
+    width: '100%',
+    gap: 8,
   },
 });

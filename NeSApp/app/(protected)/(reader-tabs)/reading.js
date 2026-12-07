@@ -123,6 +123,13 @@ export default function Reading() {
               'This book is no longer available for new unlocks.'
             : null;
 
+    // Unverified email -- reading/unlocking needs a verified email.
+    const verificationMessage =
+        item.type === 'chapter' && currentChapterState.status === 'verification'
+            ? currentChapterState.message ||
+              'Please verify your email to read chapters.'
+            : null;
+
     const content =
         item.type === 'page' ? item.content : currentChapterState?.content;
 
@@ -139,6 +146,7 @@ export default function Reading() {
                 isBusy={isBusy}
                 isLocked={isLocked}
                 unavailableMessage={unavailableMessage}
+                verificationMessage={verificationMessage}
                 content={content}
                 themeColors={themeColors}
                 fontSize={fontSize}

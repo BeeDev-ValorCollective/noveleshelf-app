@@ -119,6 +119,17 @@ Whenever auth is cleared while on a protected route (expired token, logged-out d
 
 A persistent `isLoading` flag plus a `setAuthReady()` action in the auth store, combined with an auth check + redirect in `app/index.js`, prevents a logout-on-reload bug that occurred when the app briefly rendered the landing page before AsyncStorage had finished rehydrating the token.
 
+### Forgot password
+The app has no reset screen. "Forgot password?" on `app/auth/login.js` opens the website's `/reset-password` page (`EXPO_PUBLIC_VITE_URL`) with `expo-web-browser`; the reset email links there too. The user resets on the website, then logs in here.
+
+### Email verification
+Unverified users can browse, shelve books and follow authors; reading chapters and earning/spending currency need a verified email (server returns 403 `verification_required`). Mirrors Vite:
+- **Banner:** `components/VerificationBanner.js` (dashboard, library, shelf, and inside the reader) — verify message + Resend (`auth/resend-verification/`). Re-checks `/me/` only on screen focus and when the app returns to the foreground (no interval: each `/me/` bumps the day's `login` `DailyActivity` count). Solid dark background so it reads on light/sepia reading themes.
+- **Reader:** `useReadingSession` maps a `verification_required` 403 (read or unlock, including auto-unlock) to a `verification` chapter state; `ReadingContent` shows the message + banner instead of the unlock prompt.
+- **Currency:** the promo box shows the server's verify message; the Buy Quills screen (`quill-bundles.js`) shows the message + banner instead of the Purchase on Website button when unverified.
+- **Held rewards:** `StreakSection` shows "N Black Ink waiting — verify your email to claim it" from reader stats' `pending_login_reward`.
+- **Deactivated accounts:** login 401 with `code: "unverified_deactivated"` → "Request reactivation" → `components/CommonComponents/ReactivationRequest.js` (email + optional note → `auth/request-reactivation/`). Admins handle it from the website's admin dashboard.
+
 ### Screens built so far
 - Public book search (`(reader-tabs)/search.js`) — search bar, paginated list, filter modal (genres, content ratings, relationship tags, keywords, status toggles)
 - Book detail (`(reader-tabs)/book/[id].js`) — hero section, cover image, badges, description, tags, chapter list

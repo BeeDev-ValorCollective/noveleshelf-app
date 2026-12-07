@@ -2,6 +2,7 @@ import { View, Text, ScrollView, ActivityIndicator, StyleSheet, useWindowDimensi
 import RenderHTML from 'react-native-render-html';
 import { Lock } from 'lucide-react-native';
 import { colors } from '../../constants/colors';
+import VerificationBanner from '../VerificationBanner';
 import { fonts } from '../../constants/fonts';
 
 export default function ReadingContent({
@@ -9,6 +10,7 @@ export default function ReadingContent({
     isBusy,
     isLocked,
     unavailableMessage = null,
+    verificationMessage = null,
     content,
     themeColors,
     fontSize,
@@ -33,6 +35,13 @@ export default function ReadingContent({
                 <View style={styles.lockedState}>
                     <Lock color={colors.secondary} size={32} />
                     <Text style={styles.lockedText}>This chapter is locked.</Text>
+                </View>
+            ) : verificationMessage ? (
+                <View style={styles.lockedState}>
+                    <Text style={[styles.lockedText, styles.unavailableText]}>
+                        {verificationMessage}
+                    </Text>
+                    <VerificationBanner compact />
                 </View>
             ) : unavailableMessage ? (
                 <View style={styles.lockedState}>

@@ -172,6 +172,16 @@ export default function useReadingSession({ bookIdParam, chapterIdParam, accessT
                 return;
             }
 
+            // Unverified email: reading needs a verified email. Show the
+            // server's message + resend instead of a stuck spinner.
+            if (response.status === 403 && data?.verification_required) {
+                setChapterStatus(chapterItem.id, {
+                    status: 'verification',
+                    message: data.detail,
+                });
+                return;
+            }
+
             // Locked chapter in a hidden book: the server won't allow new
             // unlocks, so show a message instead of the unlock prompt.
             if (response.status === 403 && data?.unavailable) {
@@ -249,6 +259,15 @@ export default function useReadingSession({ bookIdParam, chapterIdParam, accessT
             if (response.status === 402) {
                 setInsufficientModal({ cost: data.cost, wallet: data.wallet });
                 setChapterStatus(chapterItem.id, { status: 'locked' });
+                return;
+            }
+
+            // Unverified email: spending currency needs a verified email.
+            if (response.status === 403 && data?.verification_required) {
+                setChapterStatus(chapterItem.id, {
+                    status: 'verification',
+                    message: data.detail,
+                });
                 return;
             }
 

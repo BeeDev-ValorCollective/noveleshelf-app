@@ -19,6 +19,7 @@ import WalletSection from '../../../components/DashboardComponents/ReaderDashboa
 import StreakSection from '../../../components/DashboardComponents/ReaderDashboardComponents/StreakSection';
 import FollowingSection from '../../../components/DashboardComponents/ReaderDashboardComponents/FollowingSection';
 import HeroComponent from '../../../components/HeroComponent';
+import VerificationBanner from '../../../components/VerificationBanner';
 
 export default function Dashboard() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function Dashboard() {
       contentContainerStyle={styles.contentContainer}
     >
       <HeroComponent title="Your Dashboard" />
+      <VerificationBanner />
 
       <TouchableOpacity
         style={styles.notificationButton}

@@ -5,6 +5,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { colors } from '../../../constants/colors';
 import { fonts } from '../../../constants/fonts';
 import HeroComponent from '../../../components/HeroComponent';
+import VerificationBanner from '../../../components/VerificationBanner';
 import useShelf from '../../../hooks/useShelf';
 import useAuthStore from '../../../store/authStore';
 import useReadingSettingsStore from '../../../store/readingSettingsStore';
@@ -132,6 +133,9 @@ export default function Shelf() {
     return (
         <View style={styles.container}>
             <HeroComponent title="Your Shelf" />
+            <View style={{ paddingHorizontal: 20 }}>
+                <VerificationBanner />
+            </View>
 
             {!error && books.length > 0 && (
                 <View style={styles.searchRow}>

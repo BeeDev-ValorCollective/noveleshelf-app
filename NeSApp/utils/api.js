@@ -43,6 +43,8 @@ export const ENDPOINTS = {
     createHandoffToken: `${DB_API}auth/create-handoff-token/`,
     exchangeHandoffToken: `${DB_API}auth/exchange-handoff-token/`,
     readingPreferencesUpdate: `${DB_API}user/reading-preferences/`,
+    resendVerification: `${DB_API}auth/resend-verification/`,
+    requestReactivation: `${DB_API}auth/request-reactivation/`,
   },
 
   // Books
