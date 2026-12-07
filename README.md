@@ -40,6 +40,7 @@ npx eas-cli@latest submit -p ios --latest
 
 - Both tester builds share the `preview` channel, so a JS-only `eas update --channel preview` reaches Android and iOS testers together. `eas update` bundles locally and reads the local `.env`, not `eas.json`, so pass the live `EXPO_PUBLIC_*` values on the command line.
 - Android APKs on expo.dev expire, so the tester APK is hosted on Google Drive; replace it via Drive's Manage versions to keep the same link. Tester guide: `misc/androidTestGuide.md`.
+- App icons (`app.json`, only change with a new native build): `assets/images/icon.png` is the iOS/default icon — 1024×1024 PNG with **no transparency** (Apple rejects alpha). Android uses `assets/images/adaptive-icon.png` as the adaptive foreground on `android.adaptiveIcon.backgroundColor` (`#161522`, the icon's own background); Android crops to a circle/squircle and only the center ~66% is guaranteed visible, so that file is the full design scaled to 64% and centered. Web favicon is `assets/images/favicon.png` (`web.favicon`). Source art: `misc/Teal_frame.png`; previous versions kept as `icon_old.png` / `adaptive-icon_old.png`.
 - iOS: bundle ID `com.noveleshelf.app`, built and submitted to TestFlight with the `testflight` profile. The `expo-image-picker` plugin in `app.json` sets the iOS photo library permission message (`photosPermission`); without it, opening the photo picker crashes on iOS.
 
 ## Local Development
