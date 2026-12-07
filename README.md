@@ -104,11 +104,11 @@ Access tokens last 1 day and refresh tokens 30 days; refresh tokens rotate on ev
 
 On startup, `app/_layout.js` calls `restoreSession()`, which reads the stored tokens and user from AsyncStorage and validates the access token with `/me/`:
 - **200** — `setAuth` with the fresh user from `/me/` (so balances and profiles are current)
-- **401** — refreshes via `auth/refresh/` and saves both returned tokens. If the refresh token is rejected (400/401), `clearAuth()`, so `app/index.js` shows the start screen
+- **401** — refreshes via `auth/refresh/` and saves both returned tokens, then calls `/me/` again with the new access token and uses that fresh user (falls back to the cached user if that call fails, still keeping the new tokens). If the refresh token is rejected (400/401), `clearAuth()`, so `app/index.js` shows the start screen
 - **5xx / network failure** — keeps the cached session so offline or a server hiccup doesn't log the user out
 - The saved `current_role` is restored after `setAuth`
 
-Because it calls `/me/`, the daily login reward fires on app open, same as Vite (see Known gaps for the expired-token case).
+Because it calls `/me/` (including after a startup refresh), the daily login reward and the `login` `DailyActivity` row fire on app open, same as Vite.
 
 **Mid-session:** `installAuthenticatedFetch()` (called at module scope in `app/_layout.js`) wraps `global.fetch`. Every request gets `X-Client-Platform` (`expo_ios`, `expo_android` or `expo_web`, stored as `DailyActivity`/`Event.platform`). When a `Bearer` request gets a 401, it refreshes once (concurrent 401s share one refresh) and retries; auth endpoints are skipped. `hooks/useShelf.js` still calls `clearAuth()` if a 401 makes it through.
 
@@ -121,6 +121,24 @@ A persistent `isLoading` flag plus a `setAuthReady()` action in the auth store, 
 ### Screens built so far
 - Public book search (`(reader-tabs)/search.js`) — search bar, paginated list, filter modal (genres, content ratings, relationship tags, keywords, status toggles)
 - Book detail (`(reader-tabs)/book/[id].js`) — hero section, cover image, badges, description, tags, chapter list
+- Shelf book detail (`(reader-tabs)/shelf/[id].js`) — same layout plus Continue Reading, for books already on the shelf
+
+Both book detail screens check `response.ok` and show "This book isn't available" (404), "Couldn't load this book", or "Unable to connect" with a back button instead of rendering an error body.
+
+### Chapter status and hidden books
+`components/ShelfComponents/ChapterList.js` (used by both book detail screens) matches each chapter to the reader's `is_unlocked` / `is_read` from the book's `reading_sequence`:
+
+| Chapter | Shows |
+|---|---|
+| Read (free or paid) | Check mark + "Read" |
+| Unlocked, not read | Open lock + "Unlocked" (no price) |
+| Free | "Free" badge |
+| Locked, book visible | Quill price |
+| Locked, book hidden | "No longer available" |
+
+When an admin hides a book (`unlocks_available: false` from the reader book detail), readers who already have it keep free and unlocked chapters but can't unlock new ones:
+- `components/ShelfComponents/UnavailableNotice.js` shows a banner at the top of both book detail screens (teal `#7ec8a0`, same as the COMPLETE badge).
+- In the reader, `hooks/useReadingSession.js` turns a 403 `unavailable` response (from read or unlock, including auto-unlock) into an `unavailable` chapter state, and `ReadingContent` shows the server's message with a lock instead of the unlock prompt.
 
 ---
 
@@ -206,7 +224,6 @@ await SecureStore.deleteItemAsync('refresh_token');
 - Reader library, chapter read/unlock, and follow system are built server-side but not yet wired into this app's `ENDPOINTS` or any screen.
 - Wallet balance display — data is available on every `/me/` call, no UI surfaces it yet.
 - Scope of "light" author/admin/mod functionality in-app hasn't been finalized.
-- **Expired token at startup skips `/me/`.** When the stored access token has expired, `restoreSession()` refreshes but doesn't call `/me/` again, so that launch uses the cached user and doesn't trigger the daily login reward or the `login` `DailyActivity` row (both only fire from `/me/`).
 - **Notifications screen** (`(reader-tabs)/notifications.js`, opened from the reader dashboard bell) lists in-app notifications, but book/chapter publish events only send a push and don't create in-app rows, and the list has no `book_id`, so tapping an item doesn't navigate. Pull-to-refresh doesn't work (`ScrollView` needs a `RefreshControl`), only the newest 20 load, and the bell is only on the reader dashboard. Tapping a *push* notification does open the book (`NotificationNavigation` in `app/_layout.js`, native only).
 - **Silent fetch failures in the library.** `hooks/useLibrarySearch.js` doesn't surface errors, so a failed request shows an empty list instead of an error. (The shelf now shows "Unable to load your shelf" / "Unable to connect".)
 - **Moderator username key.** `getProfileForRole()` normalizes moderators with `moderator_username`, but the serializer field is `mod_username`, so `currentProfile.username` is `null` for moderators. `ProfileSection` reads `mod_username` directly, so it isn't visible yet.
