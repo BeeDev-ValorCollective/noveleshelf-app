@@ -198,6 +198,40 @@ export async function restoreSession() {
 
             accessToken = result.access;
             saved.refresh_token = result.refresh;
+
+            // The first /me/ call 401'd, and /me/ is what fires the daily
+            // login reward + 'login' DailyActivity -- call it again with the
+            // new token so expired-token opens still count, and use the
+            // fresh user (balances, profiles) instead of the cached one.
+            //
+            // Its own try/catch on purpose: if this fails we must still save
+            // the NEW tokens below. Falling into the outer catch would apply
+            // the old (expired) access token and the now-blacklisted refresh.
+            try {
+                const meResponse = await nativeFetch(
+                    ENDPOINTS.auth.me,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                            'X-Client-Platform': CLIENT_PLATFORM,
+                        },
+                    }
+                );
+
+                if (meResponse.ok) {
+                    user = await meResponse.json();
+                } else {
+                    console.warn(
+                        '[AUTH] /me/ after refresh failed:',
+                        meResponse.status
+                    );
+                }
+            } catch (meError) {
+                console.warn(
+                    '[AUTH] /me/ after refresh unavailable:',
+                    meError?.message
+                );
+            }
         }
 
         await applySession(
