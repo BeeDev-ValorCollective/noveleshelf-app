@@ -3,9 +3,11 @@ import { ChevronDown } from 'lucide-react-native';
 import { colors } from '../../constants/colors';
 import { fonts } from '../../constants/fonts';
 
-export default function OrderButton({ label, onPress }) {
+// `style` is optional and merged last -- the shelf uses it to allow a wider
+// button for longer labels ("Least recently read"); the library doesn't pass it.
+export default function OrderButton({ label, onPress, style }) {
     return (
-        <TouchableOpacity style={styles.orderButton} onPress={onPress}>
+        <TouchableOpacity style={[styles.orderButton, style]} onPress={onPress}>
             <Text style={styles.orderButtonText} numberOfLines={1}>
                 {label}
             </Text>

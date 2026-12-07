@@ -30,6 +30,10 @@ const syncAuthStoreProfile = (patch) => {
 const useReadingSettingsStore = create((set, get) => ({
   theme: 'dark',
   fontSize: 18,
+  // Default shelf order: 'recent' (server order: last read, then added),
+  // 'az' or 'za'. The shelf screen starts here; its own sort button is a
+  // one-off that isn't saved.
+  shelfSort: 'recent',
   hydrated: false,
 
   hydrateFromProfile: (profile) => {
@@ -40,6 +44,7 @@ const useReadingSettingsStore = create((set, get) => ({
     set({
       theme: profile.reading_theme || 'dark',
       fontSize: profile.reading_font_size || 18,
+      shelfSort: profile.shelf_sort || 'recent',
       hydrated: true,
     });
   },
@@ -93,6 +98,31 @@ const useReadingSettingsStore = create((set, get) => ({
     } catch (error) {
       console.error('Font size update error:', error);
       set({ fontSize: previous });
+    }
+  },
+
+  setShelfSort: async (shelfSort, accessToken) => {
+    const previous = get().shelfSort;
+    set({ shelfSort });
+
+    try {
+      const response = await fetch(ENDPOINTS.auth.readingPreferencesUpdate, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ shelf_sort: shelfSort }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Shelf sort update failed');
+      }
+
+      syncAuthStoreProfile({ shelf_sort: shelfSort });
+    } catch (error) {
+      console.error('Shelf sort update error:', error);
+      set({ shelfSort: previous });
     }
   },
 }));

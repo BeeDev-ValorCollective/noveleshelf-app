@@ -14,6 +14,16 @@ const THEME_OPTIONS = [
   { key: 'amoled', label: 'AMOLED' },
 ];
 
+// Saved to the profile (shelf_sort). The shelf screen starts on this order.
+const SHELF_SORT_OPTIONS = [
+  { key: 'recent', label: 'Recently read' },
+  { key: 'read_old', label: 'Least recently read' },
+  { key: 'added_new', label: 'Recently added' },
+  { key: 'added_old', label: 'Oldest added' },
+  { key: 'az', label: 'Title A – Z' },
+  { key: 'za', label: 'Title Z – A' },
+];
+
 export default function ReadingSettingsSection() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const profile = useAuthStore((state) => state.user?.profile);
@@ -23,6 +33,8 @@ export default function ReadingSettingsSection() {
   const hydrateFromProfile = useReadingSettingsStore((state) => state.hydrateFromProfile);
   const setTheme = useReadingSettingsStore((state) => state.setTheme);
   const setFontSize = useReadingSettingsStore((state) => state.setFontSize);
+  const shelfSort = useReadingSettingsStore((state) => state.shelfSort);
+  const setShelfSort = useReadingSettingsStore((state) => state.setShelfSort);
 
   const [sliderValue, setSliderValue] = useState(fontSize);
 
@@ -76,6 +88,27 @@ export default function ReadingSettingsSection() {
         onValueChange={setSliderValue}
         onSlidingComplete={(value) => setFontSize(value, accessToken)}
       />
+
+      <Text style={styles.label}>Default shelf order</Text>
+      <View style={styles.optionRow}>
+        {SHELF_SORT_OPTIONS.map((option) => {
+          const isSelected = shelfSort === option.key;
+
+          return (
+            <TouchableOpacity
+              key={option.key}
+              style={[styles.option, isSelected && styles.optionSelected]}
+              onPress={() => setShelfSort(option.key, accessToken)}
+            >
+              <Text
+                style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}
+              >
+                {option.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -122,5 +155,29 @@ const styles = StyleSheet.create({
   slider: {
     width: '100%',
     height: 40,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    gap: 10,
+    flexWrap: 'wrap',
+  },
+  option: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.secondary,
+  },
+  optionSelected: {
+    borderWidth: 2,
+    borderColor: colors.tertiary,
+  },
+  optionLabel: {
+    color: colors.white,
+    fontFamily: fonts.meriendaRegular,
+    fontSize: 12,
+  },
+  optionLabelSelected: {
+    color: colors.tertiary,
   },
 });

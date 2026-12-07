@@ -125,6 +125,13 @@ A persistent `isLoading` flag plus a `setAuthReady()` action in the auth store, 
 
 Both book detail screens check `response.ok` and show "This book isn't available" (404), "Couldn't load this book", or "Unable to connect" with a back button instead of rendering an error body.
 
+### Shelf search and sort
+The shelf (`(reader-tabs)/shelf.js`) loads the whole shelf in one request, so search and sort run on the device. It reuses the library's `SearchBar`, `OrderButton` (with a wider `style` override so longer labels fit) and `OrderModal`.
+
+- **Search** matches book title or author name (pen name / author username), case-insensitive; no matches shows "No books match your search."
+- **Sort options:** Recently read (server order: last read, then added), Least recently read (never-read books last), Recently added, Oldest added, Title A – Z, Title Z – A — uses each entry's `last_read_at` / `started_at`.
+- **Default order** is a reading setting: Settings → Reading Settings → "Default shelf order" saves `shelf_sort` to the profile (`PATCH user/reading-preferences/`, same as theme and font size, via `readingSettingsStore.setShelfSort`). The shelf starts on that default every time it's focused; its own sort button is a one-off and isn't saved.
+
 ### Chapter status and hidden books
 `components/ShelfComponents/ChapterList.js` (used by both book detail screens) matches each chapter to the reader's `is_unlocked` / `is_read` from the book's `reading_sequence`:
 
@@ -225,6 +232,7 @@ await SecureStore.deleteItemAsync('refresh_token');
 - Wallet balance display — data is available on every `/me/` call, no UI surfaces it yet.
 - Scope of "light" author/admin/mod functionality in-app hasn't been finalized.
 - **Notifications screen** (`(reader-tabs)/notifications.js`, opened from the reader dashboard bell) lists in-app notifications, but book/chapter publish events only send a push and don't create in-app rows, and the list has no `book_id`, so tapping an item doesn't navigate. Pull-to-refresh doesn't work (`ScrollView` needs a `RefreshControl`), only the newest 20 load, and the bell is only on the reader dashboard. Tapping a *push* notification does open the book (`NotificationNavigation` in `app/_layout.js`, native only).
+- **Reading settings don't reset on logout.** `readingSettingsStore.hydrateFromProfile` only runs once per app session (`hydrated` flag), so if a different account logs in on the same device without restarting the app, it keeps the previous user's theme, font size and default shelf order until restart.
 - **Silent fetch failures in the library.** `hooks/useLibrarySearch.js` doesn't surface errors, so a failed request shows an empty list instead of an error. (The shelf now shows "Unable to load your shelf" / "Unable to connect".)
 - **Moderator username key.** `getProfileForRole()` normalizes moderators with `moderator_username`, but the serializer field is `mod_username`, so `currentProfile.username` is `null` for moderators. `ProfileSection` reads `mod_username` directly, so it isn't visible yet.
 
