@@ -14,6 +14,7 @@ import AddToShelfButton from '../../../../components/BookDetailComponents/AddToS
 import BookAbout from '../../../../components/ShelfComponents/BookAbout';
 import TagSection from '../../../../components/ShelfComponents/TagSection';
 import ChapterList from '../../../../components/ShelfComponents/ChapterList';
+import UnavailableNotice from '../../../../components/ShelfComponents/UnavailableNotice';
 
 export default function BookDetail() {
     const { id } = useLocalSearchParams();
@@ -22,6 +23,7 @@ export default function BookDetail() {
     const user = useAuthStore((state) => state.user);
 
     const [book, setBook] = useState(null);
+    const [loadError, setLoadError] = useState('');
     const [loading, setLoading] = useState(true);
     const [addingToShelf, setAddingToShelf] = useState(false);
     const [inShelf, setInShelf] = useState(false);
@@ -41,11 +43,27 @@ export default function BookDetail() {
                     Authorization: `Bearer ${accessToken}`,
                 },
             });
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
+
+            // Don't treat an error body as the book -- that crashed the
+            // screen for hidden books (404) before.
+            if (!response.ok) {
+                console.error('Book fetch failed:', response.status, data);
+                setBook(null);
+                setLoadError(
+                    response.status === 404
+                        ? "This book isn't available."
+                        : "Couldn't load this book. Please try again."
+                );
+                return;
+            }
+
+            setLoadError('');
             setBook(data);
             setInShelf(!!data.in_shelf);
         } catch (err) {
             console.error('Book fetch error:', err);
+            setLoadError('Unable to connect. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -267,7 +285,13 @@ export default function BookDetail() {
     if (!book) {
         return (
             <View style={styles.loadingContainer}>
-                <Text style={styles.errorText}>Book not found.</Text>
+                <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() => router.push('/(protected)/(reader-tabs)/library')}
+                >
+                    <ArrowLeft color={colors.white} size={22} />
+                </TouchableOpacity>
+                <Text style={styles.errorText}>{loadError || 'Book not found.'}</Text>
             </View>
         );
     }
@@ -295,6 +319,8 @@ export default function BookDetail() {
                     isOwnBook={isOwnBook}
                 />
                 <View style={styles.content}>
+                    {book.unlocks_available === false && <UnavailableNotice />}
+
                     <AddToShelfButton
                         inShelf={inShelf}
                         adding={addingToShelf}
@@ -320,6 +346,8 @@ export default function BookDetail() {
 
                     <ChapterList
                         chapters={book.chapters}
+                        readingSequence={book.reading_sequence}
+                        unlocksAvailable={book.unlocks_available !== false}
                         onChapterPress={handleChapterPress}
                         disabled={!accessToken || !inShelf}
                     />

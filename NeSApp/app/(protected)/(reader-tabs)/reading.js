@@ -116,6 +116,13 @@ export default function Reading() {
     const isLocked =
         item.type === 'chapter' && currentChapterState.status === 'locked';
 
+    // Locked chapter in a hidden book -- can't be unlocked anymore.
+    const unavailableMessage =
+        item.type === 'chapter' && currentChapterState.status === 'unavailable'
+            ? currentChapterState.message ||
+              'This book is no longer available for new unlocks.'
+            : null;
+
     const content =
         item.type === 'page' ? item.content : currentChapterState?.content;
 
@@ -131,6 +138,7 @@ export default function Reading() {
                 title={item.type === 'page' ? item.title : item.display_title}
                 isBusy={isBusy}
                 isLocked={isLocked}
+                unavailableMessage={unavailableMessage}
                 content={content}
                 themeColors={themeColors}
                 fontSize={fontSize}

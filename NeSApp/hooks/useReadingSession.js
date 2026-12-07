@@ -172,6 +172,16 @@ export default function useReadingSession({ bookIdParam, chapterIdParam, accessT
                 return;
             }
 
+            // Locked chapter in a hidden book: the server won't allow new
+            // unlocks, so show a message instead of the unlock prompt.
+            if (response.status === 403 && data?.unavailable) {
+                setChapterStatus(chapterItem.id, {
+                    status: 'unavailable',
+                    message: data.detail,
+                });
+                return;
+            }
+
             if (!response.ok) {
                 console.error('Chapter request failed:', {
                     status: response.status,
@@ -239,6 +249,16 @@ export default function useReadingSession({ bookIdParam, chapterIdParam, accessT
             if (response.status === 402) {
                 setInsufficientModal({ cost: data.cost, wallet: data.wallet });
                 setChapterStatus(chapterItem.id, { status: 'locked' });
+                return;
+            }
+
+            // Book was hidden (or hidden since the chapter list loaded):
+            // no new unlocks. Also covers auto-unlock.
+            if (response.status === 403 && data?.unavailable) {
+                setChapterStatus(chapterItem.id, {
+                    status: 'unavailable',
+                    message: data.detail,
+                });
                 return;
             }
 

@@ -8,6 +8,7 @@ export default function ReadingContent({
     title,
     isBusy,
     isLocked,
+    unavailableMessage = null,
     content,
     themeColors,
     fontSize,
@@ -32,6 +33,13 @@ export default function ReadingContent({
                 <View style={styles.lockedState}>
                     <Lock color={colors.secondary} size={32} />
                     <Text style={styles.lockedText}>This chapter is locked.</Text>
+                </View>
+            ) : unavailableMessage ? (
+                <View style={styles.lockedState}>
+                    <Lock color={colors.secondary} size={32} />
+                    <Text style={[styles.lockedText, styles.unavailableText]}>
+                        {unavailableMessage}
+                    </Text>
                 </View>
             ) : (
                 <RenderHTML
@@ -78,5 +86,9 @@ const styles = StyleSheet.create({
         color: colors.secondary,
         fontFamily: fonts.meriendaRegular,
         fontSize: 14,
+    },
+    unavailableText: {
+        textAlign: 'center',
+        paddingHorizontal: 20,
     },
 });

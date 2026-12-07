@@ -20,6 +20,7 @@ import BookAbout from '../../../../components/ShelfComponents/BookAbout';
 import TagSection from '../../../../components/ShelfComponents/TagSection';
 import ContinueReadingButton from '../../../../components/ShelfComponents/ContinueReadingButton';
 import ChapterList from '../../../../components/ShelfComponents/ChapterList';
+import UnavailableNotice from '../../../../components/ShelfComponents/UnavailableNotice';
 
 export default function ShelfBookDetail() {
     const { id } = useLocalSearchParams();
@@ -253,6 +254,14 @@ export default function ShelfBookDetail() {
     if (error || !book) {
         return (
             <View style={styles.loadingContainer}>
+                <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() =>
+                        router.push('/(protected)/(reader-tabs)/shelf')
+                    }
+                >
+                    <ArrowLeft color={colors.white} size={22} />
+                </TouchableOpacity>
                 <Text style={styles.errorText}>
                     {error || 'Book not found.'}
                 </Text>
@@ -293,6 +302,8 @@ export default function ShelfBookDetail() {
                     isOwnBook={isOwnBook}
                 />
                 <View style={styles.content}>
+                    {book.unlocks_available === false && <UnavailableNotice />}
+
                     <ContinueReadingButton
                         progress={book.progress}
                         onPress={() =>
@@ -314,6 +325,8 @@ export default function ShelfBookDetail() {
 
                     <ChapterList
                         chapters={chapters}
+                        readingSequence={book.reading_sequence}
+                        unlocksAvailable={book.unlocks_available !== false}
                         onChapterPress={handleChapterPress}
                     />
 
