@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ENDPOINTS } from './api';
 import useAuthStore from '../store/authStore';
+import { getAvailableRoles } from './roleHelpers';
 
 const nativeFetch = global.fetch.bind(global);
 
@@ -133,9 +134,16 @@ export async function restoreSession() {
     const applySession = async (sessionUser, access, refresh) => {
         await state.setAuth(sessionUser, access, refresh);
 
+        // Only restore the saved role if they still have it -- e.g. not an
+        // author role switched off after they left the platform as an author.
+        const stillHasSavedRole = getAvailableRoles(sessionUser).some(
+            (item) => item.role === saved.current_role
+        );
+
         if (
             saved.current_role &&
-            saved.current_role !== sessionUser.default_login_role
+            saved.current_role !== sessionUser.default_login_role &&
+            stillHasSavedRole
         ) {
             await useAuthStore.getState().setCurrentRole(
                 saved.current_role

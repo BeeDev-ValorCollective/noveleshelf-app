@@ -45,6 +45,8 @@ export const ENDPOINTS = {
     readingPreferencesUpdate: `${DB_API}user/reading-preferences/`,
     resendVerification: `${DB_API}auth/resend-verification/`,
     requestReactivation: `${DB_API}auth/request-reactivation/`,
+    deleteAccount: `${DB_API}user/delete-account/`,
+    authorExitRequest: `${DB_API}user/author-exit-request/`,
   },
 
   // Books

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { colors } from '../../../constants/colors';
 import AccountSection from '../../../components/SettingsComponents/AccountSection';
 import ContactSection from '../../../components/SettingsComponents/ContactSection';
+import DeleteAccountSection from '../../../components/SettingsComponents/DeleteAccountSection';
 import GradientButton from '../../../components/GradientButton';
 import useLogout from '../../../hooks/useLogout';
 
@@ -17,6 +18,7 @@ export default function AdminSettings() {
       {/* <ProfileSection /> */}
       <AccountSection />
       <ContactSection />
+      <DeleteAccountSection />
       <View style={styles.logoutBlock}>
         <GradientButton title="Logout" onPress={logout} />
       </View>

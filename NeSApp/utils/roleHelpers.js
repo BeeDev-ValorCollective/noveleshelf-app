@@ -29,8 +29,10 @@ export const getAvailableRoles = (user) => {
   if (!user) return availableRoles;
 
   if (user.profile) availableRoles.push({ role: 'reader', label: 'Reader' });
-  if (user.free_author_profile) availableRoles.push({ role: 'free_author', label: 'Free Author' });
-  if (user.author_profile) availableRoles.push({ role: 'author', label: 'Author' });
+  // Author profiles switched off when an author leaves the platform
+  // (is_active false) no longer count as a role.
+  if (user.free_author_profile && user.free_author_profile.is_active !== false) availableRoles.push({ role: 'free_author', label: 'Free Author' });
+  if (user.author_profile && user.author_profile.is_active !== false) availableRoles.push({ role: 'author', label: 'Author' });
   if (user.moderator_profile) availableRoles.push({ role: 'moderator', label: 'Moderator' });
   if (user.admin_profile) availableRoles.push({ role: 'admin', label: 'Admin' });
 
