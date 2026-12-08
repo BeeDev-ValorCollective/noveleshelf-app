@@ -155,9 +155,15 @@ The shelf (`(reader-tabs)/shelf.js`) loads the whole shelf in one request, so se
 | Locked, book visible | Quill price |
 | Locked, book hidden | "No longer available" |
 
-When an admin hides a book (`unlocks_available: false` from the reader book detail), readers who already have it keep free and unlocked chapters but can't unlock new ones:
+When a book is hidden -- by an admin, or because its author left or deleted their account (`unlocks_available: false` from the reader book detail) -- readers who already have it keep free and unlocked chapters but can't unlock new ones:
 - `components/ShelfComponents/UnavailableNotice.js` shows a banner at the top of both book detail screens (teal `#7ec8a0`, same as the COMPLETE badge).
 - In the reader, `hooks/useReadingSession.js` turns a 403 `unavailable` response (from read or unlock, including auto-unlock) into an `unavailable` chapter state, and `ReadingContent` shows the server's message with a lock instead of the unlock prompt.
+
+### Account deletion
+Settings → `components/SettingsComponents/DeleteAccountSection.js` (Apple 5.1.1(v)). Based on the user's profiles, not the role they're viewing as. Confirms inline ("tap again") rather than `Alert`/`window.confirm`, so it behaves the same on web and native.
+- **Readers, admins, moderators:** password → `user/delete-account/`. The server anonymizes the account; the app clears auth and returns to `/`.
+- **Super admins:** a note that they can't delete.
+- **Authors (paid or free):** a request instead (`user/author-exit-request/`): "Stop being an author and keep my reader account" (asks paid / free / both when they have both profiles, and notes their books will be hidden from new readers) or "Delete my whole account". An admin completes it on the website. Rejoining as an author is requested from the website dashboard.
 
 ---
 
