@@ -74,6 +74,7 @@ export const ENDPOINTS = {
     bookDetail: (id) => `${DB_API}books/reader/library/book/${id}/`,
     chapterRead: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/read/`,
     chapterUnlock: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/unlock/`,
+    chapterScreenshot: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/screenshot/`,
     setAutoUnlock: (bookId) =>
       `${DB_API}books/reader/library/book/${bookId}/auto-unlock/`,
   },

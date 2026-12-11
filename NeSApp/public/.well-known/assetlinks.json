@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.noveleshelf.app",
+      "sha256_cert_fingerprints": [
+        "F5:DD:8B:24:D2:F0:A8:EE:4A:11:B8:18:D6:CF:4C:AC:8D:FD:F4:30:79:26:98:79:A0:32:3F:58:B2:E9:8C:AA"
+      ]
+    }
+  }
+]

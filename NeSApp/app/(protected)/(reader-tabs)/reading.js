@@ -9,6 +9,7 @@ import { colors } from '../../../constants/colors';
 import useAuthStore from '../../../store/authStore';
 import useReadingSettingsStore from '../../../store/readingSettingsStore';
 import useReadingSession from '../../../hooks/useReadingSession';
+import useChapterScreenProtection from '../../../hooks/useChapterScreenProtection';
 
 import CenterStatus from '../../../components/ReadingComponents/CenterStatus';
 import EmptyShelfState from '../../../components/ReadingComponents/EmptyShelfState';
@@ -67,6 +68,12 @@ export default function Reading() {
         closeUnlockModal,
         closeInsufficientModal,
     } = useReadingSession({ bookIdParam, chapterIdParam, accessToken });
+
+    // Screenshot protection while the reader is open (Android blocks, iOS
+    // warns + reports the open chapter). Called before the early returns
+    // below so hook order stays the same on every render.
+    const openItem = book?.reading_sequence?.[currentIndex];
+    useChapterScreenProtection(openItem?.type === 'chapter' ? openItem.id : null);
 
     if (phase === 'loading') {
         return <CenterStatus loading />;

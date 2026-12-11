@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["QBX59923MD.com.noveleshelf.app"],
+        "components": [{ "/": "*" }]
+      }
+    ]
+  }
+}

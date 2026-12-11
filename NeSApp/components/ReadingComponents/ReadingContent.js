@@ -20,7 +20,9 @@ export default function ReadingContent({
     return (
         <ScrollView
             style={[styles.contentScroll, { backgroundColor: themeColors.background }]}
-            contentContainerStyle={styles.contentContainer}
+            // noCopy: chapter text can't be selected/copied (web needs the
+            // CSS userSelect; native Text is controlled by defaultTextProps below).
+            contentContainerStyle={[styles.contentContainer, styles.noCopy]}
         >
             <Text style={[styles.itemTitle, { color: themeColors.text }]}>
                 {title}
@@ -54,6 +56,7 @@ export default function ReadingContent({
                 <RenderHTML
                     contentWidth={width - 40}
                     source={{ html: content || '' }}
+                    defaultTextProps={{ selectable: false }}
                     baseStyle={{
                         ...styles.htmlBase,
                         color: themeColors.text,
@@ -73,6 +76,11 @@ const styles = StyleSheet.create({
     contentContainer: {
         padding: 20,
         paddingBottom: 40,
+    },
+    // Ignored on native (no text selection there anyway once selectable=false).
+    noCopy: {
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
     },
     itemTitle: {
         color: colors.headerText,
