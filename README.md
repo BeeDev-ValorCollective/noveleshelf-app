@@ -159,6 +159,26 @@ When a book is hidden -- by an admin, or because its author left or deleted thei
 - `components/ShelfComponents/UnavailableNotice.js` shows a banner at the top of both book detail screens (teal `#7ec8a0`, same as the COMPLETE badge).
 - In the reader, `hooks/useReadingSession.js` turns a 403 `unavailable` response (from read or unlock, including auto-unlock) into an `unavailable` chapter state, and `ReadingContent` shows the server's message with a lock instead of the unlock prompt.
 
+### Reader protection (screenshots and copying)
+- `hooks/useChapterScreenProtection.js`, called from `reading.js` while the reader is focused (`expo-screen-capture`, native module — app version 1.0.1+). Android: screenshots/recordings blocked (FLAG_SECURE). iOS 13+: captures come out blank; on a screenshot the app shows a warning and reports it (`books/reader/chapters/<id>/screenshot/` → statsApp `Event` `chapter_screenshot`). Web can't block screenshots. The rest of the app can be screenshotted.
+- Chapter text can't be selected/copied: `ReadingContent` sets `defaultTextProps={{ selectable: false }}` (native) and `userSelect: 'none'` (web).
+- `app.json` `runtimeVersion` policy is `appVersion`, so JS updates only reach builds with the same version — don't ship native-module code to older builds via `eas update`.
+
+### App links and "Get the app"
+- `app.json`: iOS `associatedDomains` (`applinks:app.noveleshelf.com`) and Android `intentFilters` (https, `app.noveleshelf.com`, `autoVerify`). Links to app.noveleshelf.com open the app when installed (expo-router maps the path, e.g. `/handoff`, `/book/<id>`), otherwise the web app.
+- Verification files: `public/.well-known/apple-app-site-association` (Team ID `QBX59923MD`) and `public/.well-known/assetlinks.json` (EAS keystore SHA-256; add the Play App Signing SHA-256 after the first Play upload). They're copied into the web export and must be served from app.noveleshelf.com as JSON with no redirects — the iFast `.htaccess` for app.noveleshelf.com forces JSON for both files and falls back to `index.html` for app routes.
+- `components/CommonComponents/GetTheAppBanner.js` (root `_layout.js`): Expo **web** on phones only — "Get the app" / "Keep using the web" (dismiss remembered in localStorage), never over the reader. Hidden until `EXPO_PUBLIC_APP_STORE_URL` / `EXPO_PUBLIC_PLAY_STORE_URL` are set (commented out in `.env` until the store listings are live).
+
+### iOS library and the shelf
+The server leaves E/X books out of the iOS app's library, search, featured, author pages and rating filter (`X-Client-Platform: expo_ios`; `booksApp/platform_filters.py`). Books on the shelf stay readable everywhere. A non-owner opening an E/X book on iOS (e.g. from a link or notification) gets "This book isn't available." Android and web are unfiltered.
+
+### Report and block
+`components/SafetyComponents/` (Apple guideline 1.2 / Google UGC policy):
+- `BookSafetyActions` at the bottom of `book/[id].js` and `shelf/[id].js` (hidden on your own books): **Report this book** (`ReportBookModal` — reason + note → `books/reader/books/<id>/report/`) and **Block author** (`BlockAuthorButton`, inline two-step confirm → `user/blocks/`).
+- Author page: Block author at the bottom; a blocked author's page shows "You blocked this author" + Unblock (server returns `is_blocked`).
+- Settings → **Blocked Authors** (`SettingsComponents/BlockedAuthorsSection.js`, reader settings): list + Unblock, refreshed on focus.
+- Blocking hides the author's books/author page from that reader's library and search and unfollows them; shelf books stay. `useLibrarySearch` and the author page send the access token so the server knows who's asking.
+
 ### Account deletion
 Settings → `components/SettingsComponents/DeleteAccountSection.js` (Apple 5.1.1(v)). Based on the user's profiles, not the role they're viewing as. Confirms inline ("tap again") rather than `Alert`/`window.confirm`, so it behaves the same on web and native.
 - **Readers, admins, moderators:** password → `user/delete-account/`. The server anonymizes the account; the app clears auth and returns to `/`.
@@ -169,19 +189,25 @@ Settings → `components/SettingsComponents/DeleteAccountSection.js` (Apple 5.1.
 
 ## Currently wired up (`utils/api.js` `ENDPOINTS`)
 
-As of this writing, only a subset of the server's available endpoints are referenced in the Expo `ENDPOINTS` object:
+Groups in the Expo `ENDPOINTS` object (full URLs, built from `EXPO_PUBLIC_DB_API`):
 ```javascript
-auth: { login, register, logout, refresh, me }
-books: { public, single, referenceData }
+auth: { login, register, logout, refresh, me, updateProfile, adminProfileUpdate,
+        authorProfileUpdate, freeAuthorProfileUpdate, moderatorProfileUpdate,
+        createHandoffToken, exchangeHandoffToken, readingPreferencesUpdate,
+        resendVerification, requestReactivation, deleteAccount, authorExitRequest }
+books: { public, single, referenceData, authorDetail }
+currency: { listQuillBundles, redeemPromoCode, redeemReferralCode, adminGiftCurrency, adminCreatePromoCode }
+reader: { addBook, readerShelf, stats, bookDetail, chapterRead, chapterUnlock,
+          chapterScreenshot, reportBook, setAutoUnlock }
+blocks: { list, block, unblock }
+follow: { list, status, unfollow }
+pushNotifications: { token }
+notifications: { list, markRead, markAllRead }
+author: { stats }
+admin: { listUsers }
 ```
 
-**Not yet wired up here, even though the server endpoints exist and are documented:**
-- Reader library (`/api/books/reader/library/`)
-- Chapter read/unlock (`/api/books/reader/chapters/<id>/read|unlock/`)
-- Follow/unfollow (`/api/follow/following/`)
-- Wallet balance is already included in every `/me/` response, just not yet surfaced anywhere in the UI
-
-This list will go stale fast — when adding a new screen, check `noveleshelf-server`'s README for what's available before assuming something needs to be built server-side first.
+Wallet balances come from every `/me/` response. When adding a screen, check `noveleshelf-server`'s READMEs for what's available before assuming something needs to be built server-side, and add new endpoints here rather than inlining URLs.
 
 ---
 

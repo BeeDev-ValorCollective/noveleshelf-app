@@ -4,6 +4,7 @@ import { colors } from '../../../constants/colors';
 import AccountSection from '../../../components/SettingsComponents/AccountSection';
 import ContactSection from '../../../components/SettingsComponents/ContactSection';
 import DeleteAccountSection from '../../../components/SettingsComponents/DeleteAccountSection';
+import BlockedAuthorsSection from '../../../components/SettingsComponents/BlockedAuthorsSection';
 import GradientButton from '../../../components/GradientButton';
 import useLogout from '../../../hooks/useLogout';
 import HeroComponent from '../../../components/HeroComponent';
@@ -17,6 +18,7 @@ export default function Settings() {
       <HeroComponent title="Your Settings" />
       <AccountSection />
       <ReadingSettingsSection />
+      <BlockedAuthorsSection />
       <ContactSection />
       <DeleteAccountSection />
       <View style={styles.logoutBlock}>

@@ -7,6 +7,8 @@ import { ArrowLeft } from 'lucide-react-native';
 import { colors } from '../../../../constants/colors';
 import { fonts } from '../../../../constants/fonts';
 import { ENDPOINTS } from '../../../../utils/api';
+import useAuthStore from '../../../../store/authStore';
+import BlockAuthorButton from '../../../../components/SafetyComponents/BlockAuthorButton';
 
 import AuthorHero from '../../../../components/AuthorComponents/AuthorHero';
 import AuthorBookRow from '../../../../components/AuthorComponents/AuthorBookRow';
@@ -16,6 +18,7 @@ export default function AuthorDetail() {
     const router = useRouter();
     const [author, setAuthor] = useState(null);
     const [loading, setLoading] = useState(true);
+    const user = useAuthStore((state) => state.user);
 
     useEffect(() => {
         fetchAuthor();
@@ -25,7 +28,11 @@ export default function AuthorDetail() {
     const fetchAuthor = async () => {
         setLoading(true);
         try {
-            const response = await fetch(ENDPOINTS.books.authorDetail(username));
+            // Logged in, so the server can tell us if this reader blocked them.
+            const { accessToken } = useAuthStore.getState();
+            const response = await fetch(ENDPOINTS.books.authorDetail(username), {
+                headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+            });
             const data = await response.json();
             setAuthor(data);
         } catch (err) {
@@ -64,6 +71,22 @@ export default function AuthorDetail() {
                 <AuthorHero author={author} />
 
                 <View style={styles.content}>
+                    {author.is_blocked ? (
+                        <View style={styles.section}>
+                            <Text style={styles.description}>
+                                You blocked this author. Their books won't appear in your library or search.
+                            </Text>
+                            <View style={{ marginTop: 10 }}>
+                                <BlockAuthorButton
+                                    userId={author.user_id}
+                                    authorName={author.display_name}
+                                    isBlocked
+                                    onChange={() => fetchAuthor()}
+                                />
+                            </View>
+                        </View>
+                    ) : null}
+
                     {author.bio ? (
                         <View style={styles.section}>
                             <Text style={styles.sectionTitle}>About</Text>
@@ -87,6 +110,17 @@ export default function AuthorDetail() {
                             ))}
                         </View>
                     )}
+
+                    {/* Block author (Apple 1.2) -- not on your own author page */}
+                    {!author.is_blocked && author.user_id && Number(author.user_id) !== Number(user?.id) ? (
+                        <View style={styles.section}>
+                            <BlockAuthorButton
+                                userId={author.user_id}
+                                authorName={author.display_name}
+                                onChange={() => fetchAuthor()}
+                            />
+                        </View>
+                    ) : null}
 
                     <View style={{ height: 40 }} />
                 </View>

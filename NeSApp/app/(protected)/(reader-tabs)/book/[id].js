@@ -15,6 +15,7 @@ import BookAbout from '../../../../components/ShelfComponents/BookAbout';
 import TagSection from '../../../../components/ShelfComponents/TagSection';
 import ChapterList from '../../../../components/ShelfComponents/ChapterList';
 import UnavailableNotice from '../../../../components/ShelfComponents/UnavailableNotice';
+import BookSafetyActions from '../../../../components/SafetyComponents/BookSafetyActions';
 
 export default function BookDetail() {
     const { id } = useLocalSearchParams();
@@ -351,6 +352,9 @@ export default function BookDetail() {
                         onChapterPress={handleChapterPress}
                         disabled={!accessToken || !inShelf}
                     />
+
+                    {/* Report this book / Block author (Apple 1.2) */}
+                    <BookSafetyActions book={book} isOwnBook={isOwnBook} />
 
                     <View style={{ height: 40 }} />
                 </View>

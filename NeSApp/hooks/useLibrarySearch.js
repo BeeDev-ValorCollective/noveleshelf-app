@@ -1,6 +1,14 @@
 // hooks/useLibrarySearch.js
 import { useState, useEffect } from 'react';
 import { ENDPOINTS } from '../utils/api';
+import useAuthStore from '../store/authStore';
+
+// Logged-in requests let the server leave out authors this reader blocked
+// (userApp/blocking.py). Logged out, the public library is unchanged.
+const authHeaders = () => {
+    const { accessToken } = useAuthStore.getState();
+    return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+};
 
 const EMPTY_BOOK_FILTERS = {
     genre: null,
@@ -63,7 +71,7 @@ export default function useLibrarySearch() {
 
     const fetchReferenceData = async () => {
         try {
-            const response = await fetch(ENDPOINTS.books.referenceData);
+            const response = await fetch(ENDPOINTS.books.referenceData, { headers: authHeaders() });
             const data = await response.json();
             setReferenceData(data);
         } catch (err) {
@@ -100,7 +108,7 @@ export default function useLibrarySearch() {
 
         try {
             const qs = buildQueryString(pageNum, query, filters, currentView, currentOrder);
-            const response = await fetch(`${ENDPOINTS.books.public}?${qs}`);
+            const response = await fetch(`${ENDPOINTS.books.public}?${qs}`, { headers: authHeaders() });
             const data = await response.json();
             setResults((prev) => (append ? [...prev, ...data.results] : data.results));
             setTotalPages(data.total_pages);

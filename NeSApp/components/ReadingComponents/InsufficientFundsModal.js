@@ -2,6 +2,7 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { X } from 'lucide-react-native';
 import { colors } from '../../constants/colors';
 import { fonts } from '../../constants/fonts';
+import { CAN_LINK_TO_PURCHASE } from '../../utils/purchaseLinks';
 
 export default function InsufficientFundsModal({ visible, cost, onClose, onGetMore }) {
     return (
@@ -24,14 +25,30 @@ export default function InsufficientFundsModal({ visible, cost, onClose, onGetMo
                         have enough in your wallet right now.
                     </Text>
 
-                    <TouchableOpacity
-                        style={styles.modalConfirmButton}
-                        onPress={onGetMore}
-                    >
-                        <Text style={styles.modalConfirmText}>
-                            Get More Ink Drops
-                        </Text>
-                    </TouchableOpacity>
+                    {CAN_LINK_TO_PURCHASE ? (
+                        <TouchableOpacity
+                            style={styles.modalConfirmButton}
+                            onPress={onGetMore}
+                        >
+                            <Text style={styles.modalConfirmText}>
+                                Get More Ink Drops
+                            </Text>
+                        </TouchableOpacity>
+                    ) : (
+                        // Android: plain text only, no link to the website
+                        // (utils/purchaseLinks.js).
+                        <>
+                            <Text style={styles.modalBody}>
+                                Quills are available at noveleshelf.com, or earn Black Ink by logging in daily.
+                            </Text>
+                            <TouchableOpacity
+                                style={styles.modalConfirmButton}
+                                onPress={onClose}
+                            >
+                                <Text style={styles.modalConfirmText}>OK</Text>
+                            </TouchableOpacity>
+                        </>
+                    )}
                 </View>
             </View>
         </Modal>

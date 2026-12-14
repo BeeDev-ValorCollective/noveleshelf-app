@@ -75,8 +75,16 @@ export const ENDPOINTS = {
     chapterRead: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/read/`,
     chapterUnlock: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/unlock/`,
     chapterScreenshot: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/screenshot/`,
+    reportBook: (bookId) => `${DB_API}books/reader/books/${bookId}/report/`,
     setAutoUnlock: (bookId) =>
       `${DB_API}books/reader/library/book/${bookId}/auto-unlock/`,
+  },
+
+  // Blocking authors (Settings → Blocked authors, author + book screens)
+  blocks: {
+    list: `${DB_API}user/blocks/`,
+    block: `${DB_API}user/blocks/`,
+    unblock: (userId) => `${DB_API}user/blocks/${userId}/`,
   },
 
   // Follow Authors

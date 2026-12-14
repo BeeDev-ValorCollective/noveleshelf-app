@@ -7,6 +7,7 @@ import useAuthStore from '../../../store/authStore';
 import { colors } from '../../../constants/colors';
 import { fonts } from '../../../constants/fonts';
 import VerificationBanner from '../../../components/VerificationBanner';
+import { CAN_LINK_TO_PURCHASE, WEBSITE_PURCHASE_NOTE } from '../../../utils/purchaseLinks';
 
 export default function QuillBundles() {
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -77,9 +78,14 @@ export default function QuillBundles() {
       </View>
 
       {isVerified ? (
-        <TouchableOpacity style={styles.purchaseButton} onPress={handlePurchase}>
-          <Text style={styles.purchaseButtonText}>Purchase on Website</Text>
-        </TouchableOpacity>
+        CAN_LINK_TO_PURCHASE ? (
+          <TouchableOpacity style={styles.purchaseButton} onPress={handlePurchase}>
+            <Text style={styles.purchaseButtonText}>Purchase on Website</Text>
+          </TouchableOpacity>
+        ) : (
+          // Android: plain text only, no link (utils/purchaseLinks.js).
+          <Text style={styles.websiteNote}>{WEBSITE_PURCHASE_NOTE}</Text>
+        )
       ) : (
         <View style={styles.verifyNotice}>
           <Text style={styles.errorText}>Please verify your email to buy Quills.</Text>
@@ -91,6 +97,15 @@ export default function QuillBundles() {
 }
 
 const styles = StyleSheet.create({
+  websiteNote: {
+    color: colors.white,
+    fontFamily: fonts.meriendaRegular,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
+    marginTop: 8,
+    paddingHorizontal: 8,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,
