@@ -31,6 +31,9 @@
         "backgroundColor": "#161522",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES"
+      ],
       "intentFilters": [
         {
           "action": "VIEW",
