@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { colors } from '../../../constants/colors';
 import { fonts } from '../../../constants/fonts';
 import HeroComponent from '../../../components/HeroComponent';
+import VerificationBanner from '../../../components/VerificationBanner';
 import useLibrarySearch from '../../../hooks/useLibrarySearch';
 
 import ViewToggle from '../../../components/LibraryComponents/ViewToggle';
@@ -47,6 +48,9 @@ export default function Library() {
   return (
     <View style={styles.container}>
       <HeroComponent title="Browse Our Library" />
+      <View style={{ paddingHorizontal: 16 }}>
+        <VerificationBanner />
+      </View>
 
       <ViewToggle view={view} onChange={handleViewChange} />
 

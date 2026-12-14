@@ -2,12 +2,15 @@ import { View, Text, ScrollView, ActivityIndicator, StyleSheet, useWindowDimensi
 import RenderHTML from 'react-native-render-html';
 import { Lock } from 'lucide-react-native';
 import { colors } from '../../constants/colors';
+import VerificationBanner from '../VerificationBanner';
 import { fonts } from '../../constants/fonts';
 
 export default function ReadingContent({
     title,
     isBusy,
     isLocked,
+    unavailableMessage = null,
+    verificationMessage = null,
     content,
     themeColors,
     fontSize,
@@ -17,7 +20,9 @@ export default function ReadingContent({
     return (
         <ScrollView
             style={[styles.contentScroll, { backgroundColor: themeColors.background }]}
-            contentContainerStyle={styles.contentContainer}
+            // noCopy: chapter text can't be selected/copied (web needs the
+            // CSS userSelect; native Text is controlled by defaultTextProps below).
+            contentContainerStyle={[styles.contentContainer, styles.noCopy]}
         >
             <Text style={[styles.itemTitle, { color: themeColors.text }]}>
                 {title}
@@ -33,10 +38,25 @@ export default function ReadingContent({
                     <Lock color={colors.secondary} size={32} />
                     <Text style={styles.lockedText}>This chapter is locked.</Text>
                 </View>
+            ) : verificationMessage ? (
+                <View style={styles.lockedState}>
+                    <Text style={[styles.lockedText, styles.unavailableText]}>
+                        {verificationMessage}
+                    </Text>
+                    <VerificationBanner compact />
+                </View>
+            ) : unavailableMessage ? (
+                <View style={styles.lockedState}>
+                    <Lock color={colors.secondary} size={32} />
+                    <Text style={[styles.lockedText, styles.unavailableText]}>
+                        {unavailableMessage}
+                    </Text>
+                </View>
             ) : (
                 <RenderHTML
                     contentWidth={width - 40}
                     source={{ html: content || '' }}
+                    defaultTextProps={{ selectable: false }}
                     baseStyle={{
                         ...styles.htmlBase,
                         color: themeColors.text,
@@ -56,6 +76,11 @@ const styles = StyleSheet.create({
     contentContainer: {
         padding: 20,
         paddingBottom: 40,
+    },
+    // Ignored on native (no text selection there anyway once selectable=false).
+    noCopy: {
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
     },
     itemTitle: {
         color: colors.headerText,
@@ -78,5 +103,9 @@ const styles = StyleSheet.create({
         color: colors.secondary,
         fontFamily: fonts.meriendaRegular,
         fontSize: 14,
+    },
+    unavailableText: {
+        textAlign: 'center',
+        paddingHorizontal: 20,
     },
 });

@@ -6,9 +6,14 @@ import { sendToVite } from '../../../utils/authHandoff';
 import useAuthStore from '../../../store/authStore';
 import { colors } from '../../../constants/colors';
 import { fonts } from '../../../constants/fonts';
+import VerificationBanner from '../../../components/VerificationBanner';
+import { CAN_LINK_TO_PURCHASE, WEBSITE_PURCHASE_NOTE } from '../../../utils/purchaseLinks';
 
 export default function QuillBundles() {
   const accessToken = useAuthStore((state) => state.accessToken);
+  // Buying Quills needs a verified email (server checks too); don't send
+  // unverified users to the website just to be told no.
+  const isVerified = useAuthStore((state) => Boolean(state.user?.is_verified));
 
   const [bundles, setBundles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -72,14 +77,35 @@ export default function QuillBundles() {
         ))}
       </View>
 
-      <TouchableOpacity style={styles.purchaseButton} onPress={handlePurchase}>
-        <Text style={styles.purchaseButtonText}>Purchase on Website</Text>
-      </TouchableOpacity>
+      {isVerified ? (
+        CAN_LINK_TO_PURCHASE ? (
+          <TouchableOpacity style={styles.purchaseButton} onPress={handlePurchase}>
+            <Text style={styles.purchaseButtonText}>Purchase on Website</Text>
+          </TouchableOpacity>
+        ) : (
+          // Android: plain text only, no link (utils/purchaseLinks.js).
+          <Text style={styles.websiteNote}>{WEBSITE_PURCHASE_NOTE}</Text>
+        )
+      ) : (
+        <View style={styles.verifyNotice}>
+          <Text style={styles.errorText}>Please verify your email to buy Quills.</Text>
+          <VerificationBanner />
+        </View>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  websiteNote: {
+    color: colors.white,
+    fontFamily: fonts.meriendaRegular,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
+    marginTop: 8,
+    paddingHorizontal: 8,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -172,5 +198,9 @@ const styles = StyleSheet.create({
     color: colors.background,
     fontFamily: fonts.meriendaBold,
     fontSize: 15,
+  },
+  verifyNotice: {
+    width: '100%',
+    gap: 8,
   },
 });

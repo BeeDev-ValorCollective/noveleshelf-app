@@ -26,6 +26,7 @@ import { colors } from '../constants/colors';
 import { fonts } from '../constants/fonts';
 
 import useAuthStore from '../store/authStore';
+import GetTheAppBanner from '../components/CommonComponents/GetTheAppBanner';
 
 import {
     installAuthenticatedFetch,
@@ -377,6 +378,9 @@ export default function RootLayout() {
             <NotificationNavigation
                 isAuthReady={isAuthReady}
             />
+
+            {/* Web on phones only, once store URLs are set */}
+            <GetTheAppBanner />
         </>
     );
 }

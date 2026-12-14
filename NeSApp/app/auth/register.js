@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import useAuthStore from '../../store/authStore';
 import GradientButton from '../../components/GradientButton';
 import { colors } from '../../constants/colors';
@@ -9,6 +10,7 @@ import { fonts } from '../../constants/fonts';
 import PasswordInput from '../../components/CommonComponents/PasswordInput';
 
 const DB_API = process.env.EXPO_PUBLIC_DB_API;
+const VITE_BASE_URL = process.env.EXPO_PUBLIC_VITE_URL;
 
 export default function Register() {
   const router = useRouter();
@@ -157,6 +159,25 @@ export default function Register() {
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
+      {/* Apple requires the privacy policy to be reachable in the app. */}
+      <Text style={styles.legal}>
+        By creating an account you agree to our{' '}
+        <Text
+          style={styles.legalLink}
+          onPress={() => WebBrowser.openBrowserAsync(`${VITE_BASE_URL}/terms`)}
+        >
+          Terms &amp; Conditions
+        </Text>
+        {' '}and{' '}
+        <Text
+          style={styles.legalLink}
+          onPress={() => WebBrowser.openBrowserAsync(`${VITE_BASE_URL}/privacy`)}
+        >
+          Privacy Policy
+        </Text>
+        .
+      </Text>
+
       <GradientButton title="Create Account" onPress={handleSubmit} />
 
       <TouchableOpacity onPress={() => router.push('/auth/login')}>
@@ -247,5 +268,16 @@ const styles = StyleSheet.create({
   socialText: {
     color: colors.white,
     fontFamily: fonts.meriendaRegular,
+  },
+  legal: {
+    color: colors.secondary,
+    fontFamily: fonts.meriendaRegular,
+    fontSize: 12,
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  legalLink: {
+    color: colors.primary,
+    textDecorationLine: 'underline',
   },
 });

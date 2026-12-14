@@ -180,6 +180,17 @@ export default function StreakSection({ onBonusBadgeChange }) {
           </View>
         </View>
       )}
+
+      {/* Daily login Black Ink held until the email is verified
+          (server pays it out on verification). */}
+      {stats?.pending_login_reward > 0 && (
+        <Text style={styles.pendingReward}>
+          <Text style={styles.pendingRewardBold}>
+            {stats.pending_login_reward} Black Ink waiting
+          </Text>
+          {' '}— verify your email to claim it.
+        </Text>
+      )}
     </View>
   );
 }
@@ -263,5 +274,19 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     marginVertical: 4,
+  },
+  pendingReward: {
+    marginTop: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: colors.tertiary,
+    borderRadius: 10,
+    color: colors.tertiary,
+    fontFamily: fonts.meriendaRegular,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  pendingRewardBold: {
+    fontFamily: fonts.meriendaBold,
   },
 });

@@ -43,6 +43,10 @@ export const ENDPOINTS = {
     createHandoffToken: `${DB_API}auth/create-handoff-token/`,
     exchangeHandoffToken: `${DB_API}auth/exchange-handoff-token/`,
     readingPreferencesUpdate: `${DB_API}user/reading-preferences/`,
+    resendVerification: `${DB_API}auth/resend-verification/`,
+    requestReactivation: `${DB_API}auth/request-reactivation/`,
+    deleteAccount: `${DB_API}user/delete-account/`,
+    authorExitRequest: `${DB_API}user/author-exit-request/`,
   },
 
   // Books
@@ -70,8 +74,17 @@ export const ENDPOINTS = {
     bookDetail: (id) => `${DB_API}books/reader/library/book/${id}/`,
     chapterRead: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/read/`,
     chapterUnlock: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/unlock/`,
+    chapterScreenshot: (chapterId) => `${DB_API}books/reader/chapters/${chapterId}/screenshot/`,
+    reportBook: (bookId) => `${DB_API}books/reader/books/${bookId}/report/`,
     setAutoUnlock: (bookId) =>
       `${DB_API}books/reader/library/book/${bookId}/auto-unlock/`,
+  },
+
+  // Blocking authors (Settings → Blocked authors, author + book screens)
+  blocks: {
+    list: `${DB_API}user/blocks/`,
+    block: `${DB_API}user/blocks/`,
+    unblock: (userId) => `${DB_API}user/blocks/${userId}/`,
   },
 
   // Follow Authors

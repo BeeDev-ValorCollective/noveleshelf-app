@@ -5,9 +5,23 @@ import {
   Pressable,
   Linking,
 } from 'react-native';
-import { Mail } from 'lucide-react-native';
+import { Mail, Shield, FileText } from 'lucide-react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { colors } from '../../constants/colors';
 import { fonts } from '../../constants/fonts';
+
+// Privacy Policy and Terms live on the website (one policy covers the site,
+// web app and mobile apps). Apple requires the privacy policy to be reachable
+// inside the app; this section is on every role's Settings screen.
+const VITE_BASE_URL = process.env.EXPO_PUBLIC_VITE_URL;
+
+const openWebPage = async (path) => {
+  try {
+    await WebBrowser.openBrowserAsync(`${VITE_BASE_URL}${path}`);
+  } catch (err) {
+    console.error('Open web page error:', err);
+  }
+};
 
 export default function ContactSection() {
   const email = process.env.EXPO_PUBLIC_INFO_EMAIL;
@@ -33,6 +47,28 @@ export default function ContactSection() {
           <Text style={styles.contactTitle}>Email Us</Text>
           <Text style={styles.email}>{email}</Text>
         </View>
+      </Pressable>
+
+      <Pressable
+        style={[styles.contactMethod, styles.linkRow]}
+        onPress={() => openWebPage('/privacy')}
+      >
+        <Shield
+          size={24}
+          color={colors.secondary}
+        />
+        <Text style={styles.contactTitle}>Privacy Policy</Text>
+      </Pressable>
+
+      <Pressable
+        style={[styles.contactMethod, styles.linkRow]}
+        onPress={() => openWebPage('/terms')}
+      >
+        <FileText
+          size={24}
+          color={colors.secondary}
+        />
+        <Text style={styles.contactTitle}>Terms &amp; Conditions</Text>
       </Pressable>
     </View>
   );
@@ -67,5 +103,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.meriendaRegular,
     fontSize: 18,
     textDecorationLine: 'underline',
+  },
+  linkRow: {
+    marginTop: 14,
   },
 });

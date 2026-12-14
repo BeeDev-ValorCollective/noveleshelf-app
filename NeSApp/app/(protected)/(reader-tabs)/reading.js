@@ -9,6 +9,7 @@ import { colors } from '../../../constants/colors';
 import useAuthStore from '../../../store/authStore';
 import useReadingSettingsStore from '../../../store/readingSettingsStore';
 import useReadingSession from '../../../hooks/useReadingSession';
+import useChapterScreenProtection from '../../../hooks/useChapterScreenProtection';
 
 import CenterStatus from '../../../components/ReadingComponents/CenterStatus';
 import EmptyShelfState from '../../../components/ReadingComponents/EmptyShelfState';
@@ -68,6 +69,12 @@ export default function Reading() {
         closeInsufficientModal,
     } = useReadingSession({ bookIdParam, chapterIdParam, accessToken });
 
+    // Screenshot protection while the reader is open (Android blocks, iOS
+    // warns + reports the open chapter). Called before the early returns
+    // below so hook order stays the same on every render.
+    const openItem = book?.reading_sequence?.[currentIndex];
+    useChapterScreenProtection(openItem?.type === 'chapter' ? openItem.id : null);
+
     if (phase === 'loading') {
         return <CenterStatus loading />;
     }
@@ -116,6 +123,20 @@ export default function Reading() {
     const isLocked =
         item.type === 'chapter' && currentChapterState.status === 'locked';
 
+    // Locked chapter in a hidden book -- can't be unlocked anymore.
+    const unavailableMessage =
+        item.type === 'chapter' && currentChapterState.status === 'unavailable'
+            ? currentChapterState.message ||
+              'This book is no longer available for new unlocks.'
+            : null;
+
+    // Unverified email -- reading/unlocking needs a verified email.
+    const verificationMessage =
+        item.type === 'chapter' && currentChapterState.status === 'verification'
+            ? currentChapterState.message ||
+              'Please verify your email to read chapters.'
+            : null;
+
     const content =
         item.type === 'page' ? item.content : currentChapterState?.content;
 
@@ -131,6 +152,8 @@ export default function Reading() {
                 title={item.type === 'page' ? item.title : item.display_title}
                 isBusy={isBusy}
                 isLocked={isLocked}
+                unavailableMessage={unavailableMessage}
+                verificationMessage={verificationMessage}
                 content={content}
                 themeColors={themeColors}
                 fontSize={fontSize}

@@ -8,12 +8,14 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 
 import useAuthStore from '../../store/authStore';
 import GradientButton from '../../components/GradientButton';
 import { colors } from '../../constants/colors';
 import { fonts } from '../../constants/fonts';
 import PasswordInput from '../../components/CommonComponents/PasswordInput';
+import ReactivationRequest from '../../components/CommonComponents/ReactivationRequest';
 
 import {
   getTabGroupForRole,
@@ -21,6 +23,17 @@ import {
 } from '../../utils/roleHelpers';
 
 const DB_API = process.env.EXPO_PUBLIC_DB_API;
+const VITE_BASE_URL = process.env.EXPO_PUBLIC_VITE_URL;
+
+// The app has no reset screen of its own -- password resets happen on the
+// website (Vite /reset-password), which also handles the emailed link.
+const openForgotPassword = async () => {
+  try {
+    await WebBrowser.openBrowserAsync(`${VITE_BASE_URL}/reset-password`);
+  } catch (err) {
+    console.error('Open forgot password page error:', err);
+  }
+};
 
 export default function Login() {
   const router = useRouter();
@@ -29,9 +42,14 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  // Deactivated for not verifying -> offer "Request reactivation" (matches Vite).
+  const [isUnverifiedDeactivated, setIsUnverifiedDeactivated] = useState(false);
+  const [showReactivation, setShowReactivation] = useState(false);
 
   const handleSubmit = async () => {
     setError('');
+    setIsUnverifiedDeactivated(false);
+    setShowReactivation(false);
 
     try {
       const response = await fetch(DB_API + 'auth/login/', {
@@ -68,6 +86,7 @@ export default function Login() {
         );
       } else {
         setError(data.error || 'Login failed');
+        setIsUnverifiedDeactivated(data.code === 'unverified_deactivated');
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -111,8 +130,18 @@ export default function Login() {
         onPress={handleSubmit}
       />
 
+      {isUnverifiedDeactivated && !showReactivation && (
+        <TouchableOpacity onPress={() => setShowReactivation(true)}>
+          <Text style={styles.forgot}>Request reactivation</Text>
+        </TouchableOpacity>
+      )}
+
+      {isUnverifiedDeactivated && showReactivation && (
+        <ReactivationRequest email={email} />
+      )}
+
       <TouchableOpacity
-        onPress={() => router.push('/auth/reset-password')}
+        onPress={openForgotPassword}
       >
         <Text style={styles.forgot}>
           Forgot password?

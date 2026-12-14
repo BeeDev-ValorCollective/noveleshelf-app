@@ -1,4 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { CheckCircle, LockOpen } from 'lucide-react-native';
 import { colors } from '../../constants/colors';
 import { fonts } from '../../constants/fonts';
 import { formatPublishedDate } from '../../utils/formatDate';
@@ -7,10 +8,72 @@ import { formatPublishedDate } from '../../utils/formatDate';
 // (pre-shelf browsing). `disabled` covers the book/[id] case where the
 // reader isn't logged in or hasn't added the book to their shelf yet —
 // rows render with the same badges/cost but don't navigate.
-export default function ChapterList({ chapters, onChapterPress, disabled = false }) {
+//
+// `readingSequence` (from the reader book detail) carries this reader's
+// is_unlocked / is_read per chapter, so a row can show a check mark (read)
+// or "Unlocked" instead of the Quill price. `unlocksAvailable` is false for
+// hidden books: locked chapters show "No longer available" instead of a price.
+export default function ChapterList({
+    chapters,
+    onChapterPress,
+    disabled = false,
+    readingSequence = [],
+    unlocksAvailable = true,
+}) {
     if (!chapters?.length) {
         return null;
     }
+
+    const statusById = {};
+    (readingSequence || []).forEach((item) => {
+        if (item.type === 'chapter') {
+            statusById[item.id] = {
+                isUnlocked: Boolean(item.is_unlocked),
+                isRead: Boolean(item.is_read),
+            };
+        }
+    });
+
+    const renderChapterStatus = (chapter) => {
+        const { isUnlocked = false, isRead = false } =
+            statusById[chapter.id] || {};
+
+        if (isRead) {
+            return (
+                <View style={styles.statusRow}>
+                    <CheckCircle color={colors.tertiary} size={16} />
+                    <Text style={styles.statusRead}>Read</Text>
+                </View>
+            );
+        }
+
+        if (chapter.is_free || chapter.unlock_cost <= 0) {
+            return null;
+        }
+
+        if (isUnlocked) {
+            return (
+                <View style={styles.statusRow}>
+                    <LockOpen color={colors.faded} size={14} />
+                    <Text style={styles.statusUnlocked}>Unlocked</Text>
+                </View>
+            );
+        }
+
+        if (!unlocksAvailable) {
+            return (
+                <Text style={styles.statusUnavailable}>
+                    No longer available
+                </Text>
+            );
+        }
+
+        return (
+            <Text style={styles.chapterCost}>
+                {chapter.unlock_cost} 🪶
+            </Text>
+        );
+    };
 
     return (
         <View style={styles.section}>
@@ -91,11 +154,7 @@ export default function ChapterList({ chapters, onChapterPress, disabled = false
                         )}
                     </View>
 
-                    {!chapter.is_free && chapter.unlock_cost > 0 && (
-                        <Text style={styles.chapterCost}>
-                            {chapter.unlock_cost} 🪶
-                        </Text>
-                    )}
+                    {renderChapterStatus(chapter)}
                 </TouchableOpacity>
             ))}
         </View>
@@ -189,5 +248,27 @@ const styles = StyleSheet.create({
         color: colors.primary,
         fontFamily: fonts.meriendaBold,
         fontSize: 13,
+    },
+    statusRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    statusRead: {
+        color: colors.tertiary,
+        fontFamily: fonts.meriendaBold,
+        fontSize: 11,
+    },
+    statusUnlocked: {
+        color: colors.faded,
+        fontFamily: fonts.meriendaRegular,
+        fontSize: 11,
+    },
+    statusUnavailable: {
+        color: colors.secondary,
+        fontFamily: fonts.meriendaRegular,
+        fontSize: 11,
+        maxWidth: 90,
+        textAlign: 'right',
     },
 });

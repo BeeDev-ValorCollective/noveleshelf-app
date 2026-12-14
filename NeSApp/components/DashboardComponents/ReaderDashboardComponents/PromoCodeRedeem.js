@@ -46,7 +46,13 @@ export default function PromoCodeRedeem() {
                 setStatus('error');
                 // Backend already returns a human-readable message, e.g.
                 // "Invalid code.", "This code has expired.", "You've already redeemed this code."
-                setMessage(data.error || "That code didn't work.");
+                // Unverified email -> server sends verification_required + detail
+                // (not `error`); point them at the banner's Resend button.
+                setMessage(
+                    data.verification_required
+                        ? `${data.detail} You can resend the email from the banner at the top.`
+                        : data.error || "That code didn't work."
+                );
                 return;
             }
 

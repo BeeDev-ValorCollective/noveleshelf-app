@@ -3,7 +3,7 @@
     "name": "Novel eShelf",
     "slug": "NeSApp",
     "owner": "noveleshelf",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
@@ -17,6 +17,9 @@
       "bundleIdentifier": "com.noveleshelf.app",
       "buildNumber": "1",
       "supportsTablet": true,
+      "associatedDomains": [
+        "applinks:app.noveleshelf.com"
+      ],
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -25,12 +28,28 @@
       "package": "com.noveleshelf.app",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0d0f1a",
+        "backgroundColor": "#161522",
         "foregroundImage": "./assets/images/adaptive-icon.png"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "app.noveleshelf.com"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
-      "favicon": "./assets/images/shelf.png",
+      "favicon": "./assets/images/favicon.png",
       "bundler": "metro"
     },
     "plugins": [
